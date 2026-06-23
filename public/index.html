@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Invoice System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; }
+            .invoice-container { box-shadow: none; margin: 0; padding: 0; }
+        }
+        
+        .print-only { display: none; }
+        
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Main App -->
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="gradient-bg text-white shadow-lg no-print">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold">Invoice Management System</h1>
+                    <nav class="space-x-4">
+                        <button onclick="showSection('invoice')" class="px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 transition">New Invoice</button>
+                        <button onclick="showSection('items')" class="px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 transition">Items</button>
+                        <button onclick="showSection('settings')" class="px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 transition">Settings</button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <div class="container mx-auto px-6 py-8">
+            
+            <!-- Invoice Section -->
+            <div id="invoice-section" class="space-y-6">
+                
+                <!-- Invoice Form -->
+                <div class="bg-white rounded-xl card-shadow p-6 no-print">
+                    <h2 class="text-xl font-semibold mb-6 text-gray-800">Create New Invoice</h2>
+                    
+                    <!-- Invoice Number & Date -->
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Invoice Number</label>
+                            <input type="text" id="invoice-number" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                            <input type="date" id="invoice-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Place</label>
+                            <input type="text" id="invoice-place" placeholder="City" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <!-- Customer Details -->
+                    <div class="grid grid-cols-2 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Customer Name *</label>
+                            <input type="text" id="customer-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                            <input type="text" id="customer-phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                            <textarea id="customer-address" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Items Table -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Items</h3>
+                            <button onclick="addItemRow()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">+ Add Item</button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Item</th>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Quantity</th>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Unit Price</th>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Total</th>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="items-table-body">
+                                    <!-- Dynamic rows will be added here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Totals -->
+                    <div class="grid grid-cols-2 gap-8">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tax Rate (%)</label>
+                            <input type="number" id="tax-rate" value="0" min="0" max="100" step="0.1" class="w-32 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" onchange="calculateTotals()">
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-gray-700">
+                                <span>Subtotal:</span>
+                                <span id="subtotal" class="font-semibold">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700">
+                                <span>Tax:</span>
+                                <span id="tax-amount" class="font-semibold">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xl font-bold text-purple-700 border-t pt-3">
+                                <span>Total:</span>
+                                <span id="total-amount">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-4 mt-8">
+                        <button onclick="saveInvoice()" class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold rounded-lg hover:shadow-lg transition transform hover:scale-105">
+                            Save Invoice
+                        </button>
+                        <button onclick="printInvoice()" class="flex-1 px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition transform hover:scale-105">
+                            Print Invoice
+                        </button>
+                        <button onclick="resetForm()" class="px-6 py-3 bg-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-400 transition">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Print Invoice Template -->
+                <div id="print-invoice" class="print-only invoice-container bg-white p-8 max-w-4xl mx-auto">
+                    <!-- Content will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Items Management Section -->
+            <div id="items-section" class="hidden space-y-6">
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">Manage Items</h2>
+                        <button onclick="showAddItemModal()" class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                            + Add New Item
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">ID</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Item Name</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Price</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Unit</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Category</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="items-list-body">
+                                <!-- Items will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings-section" class="hidden space-y-6">
+                <div class="bg-white rounded-xl card-shadow p-6 max-w-2xl">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Shop Settings</h2>
+                    
+                    <form id="settings-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Shop Name *</label>
+                            <input type="text" id="setting-shop-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Shop Address</label>
+                            <textarea id="setting-shop-address" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"></textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                <input type="text" id="setting-shop-phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" id="setting-shop-email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">GST Number</label>
+                                <input type="text" id="setting-shop-gst" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Invoice Prefix</label>
+                                <input type="text" id="setting-invoice-prefix" value="INV" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Currency Symbol</label>
+                            <input type="text" id="setting-currency" value="₹" class="w-32 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        
+                        <button type="button" onclick="saveSettings()" class="w-full px-6 py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition">
+                            Save Settings
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Item Modal -->
+    <div id="item-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 no-print">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4" id="modal-title">Add New Item</h3>
+            <input type="hidden" id="item-id">
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Item Name *</label>
+                    <input type="text" id="item-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Price *</label>
+                        <input type="number" id="item-price" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Unit</label>
+                        <select id="item-unit" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="kg">kg</option>
+                            <option value="g">g</option>
+                            <option value="ltr">ltr</option>
+                            <option value="ml">ml</option>
+                            <option value="pcs">pcs</option>
+                            <option value="box">box</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <input type="text" id="item-category" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                </div>
+            </div>
+            
+            <div class="flex gap-4 mt-6">
+                <button onclick="saveItem()" class="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">Save</button>
+                <button onclick="closeItemModal()" class="flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
